@@ -1,0 +1,16 @@
+export const colors = {
+  primary: '#007AFF',
+  background: '#f5f5f5',
+  cardBackground: '#ffffff',
+  text: '#333333',
+  textSecondary: '#666666',
+  white: '#ffffff',
+  black: '#000000',
+  success: '#4cd964',
+  overlayBackground: 'rgba(0, 0, 0, 0.7)',
+  border: '#ddd',
+  gray: 'gray',
+  placeholder: '#f0f0f0',
+  lime: 'lime',
+  secondaryOverlay: 'rgba(0,0,0,0.6)',
+};

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { View, Text } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { formatDuration } from '../utils/formatting';
+import { formatDuration } from '../../utils/formatting';
+import { styles } from './LoadingOverlay.styles';
 
 interface Props {
   visible: boolean;
@@ -42,43 +43,5 @@ const LoadingOverlay: React.FC<Props> = ({
     </Animated.View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000,
-  },
-  card: {
-    backgroundColor: 'white',
-    padding: 24,
-    borderRadius: 16,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 10,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
-  },
-  timer: {
-    fontSize: 48,
-    fontWeight: 'bold',
-    color: '#007AFF',
-    fontVariant: ['tabular-nums'],
-    marginBottom: 8,
-  },
-  subtext: {
-    fontSize: 14,
-    color: '#666',
-  },
-});
 
 export default LoadingOverlay;

@@ -2,34 +2,12 @@ import mobileAds, {
   AppOpenAd,
   InterstitialAd,
   RewardedAd,
-  TestIds,
   AdEventType,
   RewardedAdEventType,
 } from 'react-native-google-mobile-ads';
 
-// Ad Unit IDs (Test IDs)
-const AD_UNITS = {
-  APP_OPEN: TestIds.APP_OPEN,
-  BANNER: TestIds.BANNER,
-  INTERSTITIAL: TestIds.INTERSTITIAL,
-  REWARDED: TestIds.REWARDED,
-  NATIVE: 'ca-app-pub-3940256099942544/2247696110', // Native Advanced Test ID
-};
-
-export type AdType =
-  | 'APP_OPEN'
-  | 'BANNER'
-  | 'INTERSTITIAL'
-  | 'REWARDED'
-  | 'NATIVE';
-
-interface AdPerformanceMetrics {
-  requestStart: number;
-  adLoaded: number | null;
-  adShown: number | null;
-  latencyLoad: number | null;
-  latencyShow: number | null;
-}
+import { AD_UNITS } from '../constants/ads';
+import { AdPerformanceMetrics } from '../types';
 
 class AdManager {
   private static instance: AdManager;
@@ -55,7 +33,7 @@ class AdManager {
   }
 
   // --- App Open Ad ---
-  async loadAppOpenAd(): Promise<AppOpenAd> {
+  async loadAppOpenAd(): Promise<{ ad: AppOpenAd; id: string }> {
     const id = `app_open_${Date.now()}`;
     this.startTracking(id);
 
@@ -66,7 +44,10 @@ class AdManager {
     return new Promise((resolve, reject) => {
       appOpenAd.addAdEventListener(AdEventType.LOADED, () => {
         this.markLoaded(id);
-        resolve(appOpenAd);
+        resolve({ ad: appOpenAd, id });
+      });
+      appOpenAd.addAdEventListener(AdEventType.OPENED, () => {
+        this.markShown(id);
       });
       appOpenAd.addAdEventListener(AdEventType.ERROR, error => {
         console.error('App Open Ad Failed', error);
@@ -77,7 +58,7 @@ class AdManager {
   }
 
   // --- Interstitial Ad ---
-  async loadInterstitialAd(): Promise<InterstitialAd> {
+  async loadInterstitialAd(): Promise<{ ad: InterstitialAd; id: string }> {
     const id = `interstitial_${Date.now()}`;
     this.startTracking(id);
 
@@ -91,7 +72,10 @@ class AdManager {
     return new Promise((resolve, reject) => {
       interstitial.addAdEventListener(AdEventType.LOADED, () => {
         this.markLoaded(id);
-        resolve(interstitial);
+        resolve({ ad: interstitial, id });
+      });
+      interstitial.addAdEventListener(AdEventType.OPENED, () => {
+        this.markShown(id);
       });
       interstitial.addAdEventListener(AdEventType.ERROR, error => {
         reject(error);
@@ -101,7 +85,7 @@ class AdManager {
   }
 
   // --- Rewarded Ad ---
-  async loadRewardedAd(): Promise<RewardedAd> {
+  async loadRewardedAd(): Promise<{ ad: RewardedAd; id: string }> {
     const id = `rewarded_${Date.now()}`;
     this.startTracking(id);
 
@@ -112,7 +96,10 @@ class AdManager {
     return new Promise((resolve, reject) => {
       rewarded.addAdEventListener(RewardedAdEventType.LOADED, () => {
         this.markLoaded(id);
-        resolve(rewarded);
+        resolve({ ad: rewarded, id });
+      });
+      rewarded.addAdEventListener(AdEventType.OPENED, () => {
+        this.markShown(id);
       });
       // RewardedAd uses AdEventType.ERROR for failures or just handle logical rejects
       // AdEventType.ERROR is safe
