@@ -20,6 +20,7 @@ export const useAdBenchmark = () => {
   const [requestStart, setRequestStart] = useState(0);
   const [nativeAd, setNativeAd] = useState<NativeAdState | null>(null);
   const [lastMetrics, setLastMetrics] = useState<LastMetrics | null>(null);
+  const [bannerVisible, setBannerVisible] = useState(false);
 
   const handleLoadAd = useCallback(async (type: AdType) => {
     setLoading(true);
@@ -28,6 +29,18 @@ export const useAdBenchmark = () => {
     setRequestStart(start);
     setNativeAd(null);
     setLastMetrics(null);
+
+    // Reset banner if requesting a new one
+    if (type === 'BANNER') {
+      setBannerVisible(false);
+      // Small delay to ensure unmount -> mount to trigger new request
+      setTimeout(() => {
+        setBannerVisible(true);
+      }, 50);
+      return;
+    } else {
+      setBannerVisible(false);
+    }
 
     try {
       let adObject: any;
@@ -46,9 +59,8 @@ export const useAdBenchmark = () => {
         adObject = result.ad;
         adId = result.id;
       } else if (type === 'NATIVE') {
-        setNativeAd({ id: `native_${Date.now()}`, data: {} });
-        setLoading(false);
-        return;
+        const result = await AdManager.loadNativeAd();
+        setNativeAd({ id: result.id, data: result.ad });
       }
 
       if (adObject) {
@@ -70,20 +82,34 @@ export const useAdBenchmark = () => {
     } catch (e) {
       console.error(e);
       Alert.alert('Error', `Failed to load ${type}`);
+      setLoading(false);
     } finally {
-      if (type !== 'NATIVE') {
-        setLoading(false);
-      }
+      // Banner handles its own loading state via callback (and returns early)
+      setLoading(false);
     }
   }, []);
+
+  const handleBannerLoaded = useCallback(() => {
+    setLoading(false);
+    const now = Date.now();
+    const loadTime = now - requestStart;
+
+    setLastMetrics({
+      type: 'BANNER',
+      load: `${loadTime}ms`,
+      show: 'N/A', // Banners are shown immediately
+    });
+  }, [requestStart]);
 
   return {
     loading,
     currentAdType,
     requestStart,
     nativeAd,
+    bannerVisible,
     lastMetrics,
     handleLoadAd,
     setNativeAd,
+    handleBannerLoaded,
   };
 };

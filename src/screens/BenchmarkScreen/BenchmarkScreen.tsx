@@ -20,9 +20,10 @@ const BenchmarkScreen = () => {
     currentAdType,
     requestStart,
     nativeAd,
+    bannerVisible,
     lastMetrics,
     handleLoadAd,
-    setNativeAd,
+    handleBannerLoaded,
   } = useAdBenchmark();
 
   return (
@@ -77,29 +78,41 @@ const BenchmarkScreen = () => {
 
           <TouchableOpacity
             style={styles.button}
-            onPress={() =>
-              setNativeAd({ id: `native_${Date.now()}`, data: true })
-            }
+            onPress={() => handleLoadAd('BANNER')}
+          >
+            <Text style={styles.buttonText}>Banner Ad</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => handleLoadAd('NATIVE')}
           >
             <Text style={styles.buttonText}>Native Ad</Text>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Banner Ad</Text>
-          <BannerAd
-            unitId={AD_UNITS.BANNER}
-            size={BannerAdSize.BANNER}
-            requestOptions={{
-              requestNonPersonalizedAdsOnly: true,
-            }}
-          />
-        </View>
+        {bannerVisible && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Banner Ad Container</Text>
+            <BannerAd
+              unitId={AD_UNITS.BANNER}
+              size={BannerAdSize.BANNER}
+              requestOptions={{
+                requestNonPersonalizedAdsOnly: true,
+              }}
+              onAdLoaded={handleBannerLoaded}
+              onAdFailedToLoad={e => {
+                console.error(e);
+                handleBannerLoaded(); // Stop loading overly even on fail
+              }}
+            />
+          </View>
+        )}
 
         {nativeAd && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Native Ad Container</Text>
-            <CustomNativeAd adId={nativeAd.id} nativeAd={null} />
+            <CustomNativeAd adId={nativeAd.id} nativeAd={nativeAd.data} />
           </View>
         )}
       </ScrollView>

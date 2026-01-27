@@ -1,3 +1,5 @@
+import { colors } from './colors';
+
 export const typography = {
   header: {
     fontSize: 28,
@@ -17,6 +19,11 @@ export const typography = {
   },
   body: {
     fontSize: 14,
+    color: colors.text,
+  },
+  caption: {
+    fontSize: 12,
+    color: colors.textSecondary,
   },
   monospace: {
     fontFamily: 'Courier',

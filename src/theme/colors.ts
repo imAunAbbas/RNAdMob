@@ -13,4 +13,5 @@ export const colors = {
   placeholder: '#f0f0f0',
   lime: 'lime',
   secondaryOverlay: 'rgba(0,0,0,0.6)',
+  star: '#FFD700',
 };

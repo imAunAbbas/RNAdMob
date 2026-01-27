@@ -2,6 +2,7 @@ import mobileAds, {
   AppOpenAd,
   InterstitialAd,
   RewardedAd,
+  NativeAd,
   AdEventType,
   RewardedAdEventType,
 } from 'react-native-google-mobile-ads';
@@ -107,6 +108,26 @@ class AdManager {
         reject(error);
       });
       rewarded.load();
+    });
+  }
+
+  // --- Native Ad ---
+  async loadNativeAd(): Promise<{ ad: NativeAd; id: string }> {
+    const id = `native_${Date.now()}`;
+    this.startTracking(id);
+
+    return new Promise((resolve, reject) => {
+      NativeAd.createForAdRequest(AD_UNITS.NATIVE, {
+        requestNonPersonalizedAdsOnly: true,
+      })
+        .then(nativeAd => {
+          this.markLoaded(id);
+          resolve({ ad: nativeAd, id });
+        })
+        .catch(error => {
+          console.error('Native Ad Failed', error);
+          reject(error);
+        });
     });
   }
 
