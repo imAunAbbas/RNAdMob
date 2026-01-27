@@ -101,8 +101,7 @@ const BenchmarkScreen = () => {
                 requestNonPersonalizedAdsOnly: true,
               }}
               onAdLoaded={handleBannerLoaded}
-              onAdFailedToLoad={e => {
-                console.error(e);
+              onAdFailedToLoad={_e => {
                 handleBannerLoaded(); // Stop loading overly even on fail
               }}
             />

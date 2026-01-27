@@ -17,9 +17,7 @@ class AdManager {
   private constructor() {
     mobileAds()
       .initialize()
-      .then(adapterStatuses => {
-        console.log('AdMob Initialized', adapterStatuses);
-      });
+      .then(_adapterStatuses => {});
   }
 
   static getInstance(): AdManager {
@@ -51,7 +49,6 @@ class AdManager {
         this.markShown(id);
       });
       appOpenAd.addAdEventListener(AdEventType.ERROR, error => {
-        console.error('App Open Ad Failed', error);
         reject(error);
       });
       appOpenAd.load();
@@ -125,7 +122,6 @@ class AdManager {
           resolve({ ad: nativeAd, id });
         })
         .catch(error => {
-          console.error('Native Ad Failed', error);
           reject(error);
         });
     });

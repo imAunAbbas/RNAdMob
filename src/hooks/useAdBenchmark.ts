@@ -79,8 +79,7 @@ export const useAdBenchmark = () => {
 
         adObject.show();
       }
-    } catch (e) {
-      console.error(e);
+    } catch (_e) {
       Alert.alert('Error', `Failed to load ${type}`);
       setLoading(false);
     } finally {
